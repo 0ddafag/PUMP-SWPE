@@ -460,7 +460,7 @@ function renderPriceChart(container, options) {
 
   const priceValues = data.map((row) => row.price);
   const { min: priceMin, max: priceMax } = computeBounds(priceValues, {
-    floorAtZero: true,
+    floorAtZero: false,
     lowerPadRatio: 0.015,
     upperPadRatio: 0.025,
     minSpanRatio: 0.04,
