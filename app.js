@@ -342,14 +342,16 @@ function renderDualAxisChart(container, options) {
   const revenueValues = data.map((row) => row.revenueEma30);
   const { min: swpeMin, max: swpeMax } = computeBounds(swpeValues, { floorAtZero: true, lowerPadRatio: 0.04, upperPadRatio: 0.06 });
   const { min: revenueMin, max: revenueMax } = computeBounds(revenueValues, { floorAtZero: true, lowerPadRatio: 0.04, upperPadRatio: 0.06 });
+  const leftRange = Math.max(swpeMax - swpeMin, Number.EPSILON);
+  const rightRange = Math.max(revenueMax - revenueMin, Number.EPSILON);
 
   const xPoints = data.map((row, index) => {
     const x = padding.left + (index / Math.max(data.length - 1, 1)) * innerWidth;
     return { x, row };
   });
 
-  const toLeftY = (value) => padding.top + ((swpeMax - value) / Math.max(swpeMax - swpeMin, 1)) * innerHeight;
-  const toRightY = (value) => padding.top + ((revenueMax - value) / Math.max(revenueMax - revenueMin, 1)) * innerHeight;
+  const toLeftY = (value) => padding.top + ((swpeMax - value) / leftRange) * innerHeight;
+  const toRightY = (value) => padding.top + ((revenueMax - value) / rightRange) * innerHeight;
 
   const buildPolylinePoints = (key, yScale) => xPoints
     .map((point) => `${point.x.toFixed(2)},${yScale(point.row[key]).toFixed(2)}`)
@@ -465,6 +467,7 @@ function renderPriceChart(container, options) {
     upperPadRatio: 0.025,
     minSpanRatio: 0.04,
   });
+  const priceRange = Math.max(priceMax - priceMin, Number.EPSILON);
   const priceDigits = getPriceAxisDigits(priceMin, priceMax);
 
   const xPoints = data.map((row, index) => {
@@ -472,7 +475,7 @@ function renderPriceChart(container, options) {
     return { x, row };
   });
 
-  const toY = (value) => padding.top + ((priceMax - value) / Math.max(priceMax - priceMin, 1)) * innerHeight;
+  const toY = (value) => padding.top + ((priceMax - value) / priceRange) * innerHeight;
   const pricePolyline = xPoints
     .map((point) => `${point.x.toFixed(2)},${toY(point.row.price).toFixed(2)}`)
     .join(" ");
